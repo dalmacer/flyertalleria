@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taller IA – Flyer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #0A1628;
+    --navy2:   #112240;
+    --cyan:    #00D4FF;
+    --cyan2:   #00B4D8;
+    --green:   #43D9AD;
+    --yellow:  #F9C74F;
+    --orange:  #F4845F;
+    --red:     #E94560;
+    --purple:  #C77DFF;
+    --white:   #FFFFFF;
+    --gray:    #8A9ABB;
+  }
+
+  body {
+    background: #05080F;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 32px 16px;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .flyer {
+    width: 680px;
+    background: var(--navy);
+    border-radius: 24px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 40px 120px rgba(0,212,255,0.15), 0 0 0 1px rgba(0,212,255,0.12);
+    animation: fadeUp 0.7s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(30px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  .flyer::before {
+    content: '';
+    position: absolute; inset: 0; z-index: 1;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    background-size: 200px;
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  /* ── GLOW ORBS ── */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb-1 { width:320px; height:320px; background: rgba(0,212,255,0.18); top:-80px; right:-60px; }
+  .orb-2 { width:260px; height:260px; background: rgba(199,125,255,0.14); bottom:80px; left:-60px; }
+  .orb-3 { width:180px; height:180px; background: rgba(67,217,173,0.12); top:45%; right:-30px; }
+
+  /* ── HEADER BAND ── */
+  .header-band {
+    position: relative; z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px 14px;
+    border-bottom: 1px solid rgba(0,212,255,0.15);
+    background: rgba(255,255,255,0.02);
+  }
+  .tag {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.25);
+    padding: 5px 14px;
+    border-radius: 100px;
+  }
+  .tag-right {
+    font-size: 10px;
+    color: var(--gray);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative; z-index: 2;
+    padding: 36px 40px 28px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .eyebrow::before {
+    content: '';
+    display: block;
+    width: 28px; height: 2px;
+    background: var(--cyan);
+    border-radius: 2px;
+  }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1.05;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .hero-title span {
+    background: linear-gradient(90deg, var(--cyan), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 15px;
+    font-weight: 300;
+    color: var(--gray);
+    font-style: italic;
+    margin-bottom: 28px;
+  }
+
+  /* ── DIVIDER LINE ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, var(--cyan), transparent);
+    margin-bottom: 28px;
+    opacity: 0.3;
+  }
+
+  /* ── MODULES GRID ── */
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 14px;
+    padding: 0 40px;
+    position: relative; z-index: 2;
+  }
+
+  .modules {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 0 32px 8px;
+    position: relative; z-index: 2;
+  }
+
+  .mod-card {
+    border-radius: 14px;
+    padding: 16px 18px;
+    border: 1px solid rgba(255,255,255,0.07);
+    background: rgba(255,255,255,0.03);
+    transition: transform .25s, border-color .25s;
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    position: relative;
+    overflow: hidden;
+  }
+  .mod-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    border-radius: 14px 14px 0 0;
+  }
+  .mod-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.14); }
+
+  .mod-card.c1::before { background: var(--cyan); }
+  .mod-card.c2::before { background: var(--green); }
+  .mod-card.c3::before { background: var(--yellow); }
+  .mod-card.c4::before { background: var(--orange); }
+  .mod-card.c5::before { background: var(--purple); }
+
+  .mod-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .c1 .mod-icon { background: rgba(0,212,255,0.15); }
+  .c2 .mod-icon { background: rgba(67,217,173,0.15); }
+  .c3 .mod-icon { background: rgba(249,199,79,0.15); }
+  .c4 .mod-icon { background: rgba(244,132,95,0.15); }
+  .c5 .mod-icon { background: rgba(199,125,255,0.15); }
+
+  .mod-content {}
+  .mod-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .c1 .mod-num { color: var(--cyan); }
+  .c2 .mod-num { color: var(--green); }
+  .c3 .mod-num { color: var(--yellow); }
+  .c4 .mod-num { color: var(--orange); }
+  .c5 .mod-num { color: var(--purple); }
+
+  .mod-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 4px;
+    line-height: 1.2;
+  }
+  .mod-topics {
+    font-size: 10.5px;
+    color: var(--gray);
+    line-height: 1.5;
+  }
+
+  /* ── FULL-WIDTH MODULE 5 ── */
+  .mod-card.full {
+    grid-column: 1 / -1;
+  }
+
+  /* ── CICLO STEPS ── */
+  .steps-section {
+    padding: 24px 32px 8px;
+    position: relative; z-index: 2;
+  }
+  .steps-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .step-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 100px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.09);
+    font-size: 10.5px;
+    color: var(--white);
+    font-weight: 500;
+    transition: background .2s;
+  }
+  .step-pill:hover { background: rgba(255,255,255,0.09); }
+  .step-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 9px;
+    font-weight: 800;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ── PROYECTO INTEGRADOR BANNER ── */
+  .proyecto {
+    position: relative; z-index: 2;
+    margin: 20px 32px;
+    border-radius: 16px;
+    padding: 20px 24px;
+    background: linear-gradient(135deg, rgba(249,199,79,0.1) 0%, rgba(199,125,255,0.1) 100%);
+    border: 1px solid rgba(249,199,79,0.25);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .proyecto-icon {
+    font-size: 32px;
+    flex-shrink: 0;
+  }
+  .proyecto-text {}
+  .proyecto-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--yellow);
+    margin-bottom: 4px;
+  }
+  .proyecto-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--white);
+    margin-bottom: 4px;
+  }
+  .proyecto-desc {
+    font-size: 11px;
+    color: var(--gray);
+    line-height: 1.5;
+  }
+  .proyecto-pills {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .deliverable {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 100px;
+    border: 1px solid;
+  }
+  .d1 { color: var(--cyan); border-color: rgba(0,212,255,0.4); }
+  .d2 { color: var(--green); border-color: rgba(67,217,173,0.4); }
+  .d3 { color: var(--orange); border-color: rgba(244,132,95,0.4); }
+  .d4 { color: var(--purple); border-color: rgba(199,125,255,0.4); }
+
+  /* ── FOOTER ── */
+  .footer {
+    position: relative; z-index: 2;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255,255,255,0.015);
+  }
+  .footer-left {}
+  .footer-tagline {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--white);
+    margin-bottom: 2px;
+  }
+  .footer-sub {
+    font-size: 10px;
+    color: var(--gray);
+    letter-spacing: 0.5px;
+  }
+  .cta-btn {
+    display: inline-block;
+    text-decoration: none;
+    background: linear-gradient(135deg, var(--cyan2), var(--cyan));
+    color: var(--navy);
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 10px 22px;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(0,212,255,0.35);
+    transition: transform .2s, box-shadow .2s;
+    white-space: nowrap;
+  }
+  .cta-btn:hover {
+    transform: scale(1.04);
+    box-shadow: 0 0 30px rgba(0,212,255,0.5);
+  }
+
+  /* ── PRICE BANNER ── */
+  .price-banner {
+    position: relative; z-index: 2;
+    display: flex;
+    align-items: center;
+    margin: 0 32px 16px;
+    background: linear-gradient(135deg, rgba(249,199,79,0.08) 0%, rgba(244,132,95,0.08) 100%);
+    border: 1px solid rgba(249,199,79,0.25);
+    border-radius: 16px;
+    padding: 14px 24px;
+    gap: 0;
+  }
+  .price-block {
+    flex: 1;
+    text-align: center;
+  }
+  .price-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 4px;
+  }
+  .price-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--yellow);
+  }
+  .price-link { flex: 1.4; }
+  .link-url {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--cyan);
+    text-decoration: none;
+    word-break: break-all;
+    border-bottom: 1px solid rgba(0,212,255,0.35);
+    padding-bottom: 1px;
+    transition: color .2s;
+  }
+  .link-url:hover { color: var(--white); }
+
+  /* ── EVENT INFO BAR ── */
+  .event-bar {
+    position: relative; z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 0 32px 24px;
+    background: rgba(0,212,255,0.06);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 16px;
+    padding: 16px 24px;
+    backdrop-filter: blur(4px);
+  }
+  .event-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+  }
+  .ev-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .ev-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 2px;
+  }
+  .ev-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.2;
+  }
+  .ev-sub {
+    font-size: 10px;
+    color: var(--gray);
+    margin-top: 1px;
+  }
+  .ev-sep {
+    width: 1px;
+    height: 44px;
+    background: rgba(0,212,255,0.2);
+    margin: 0 20px;
+    flex-shrink: 0;
+  }
+
+  /* ── CORNER DECORATION ── */
+  .corner-mark {
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 120px; height: 120px;
+    z-index: 1;
+    opacity: 0.06;
+    border-top-left-radius: 100px;
+    background: var(--cyan);
+  }
+</style>
+</head>
+<body>
+
+<div class="flyer">
+  <!-- Orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="corner-mark"></div>
+
+  <!-- Header Band -->
+  <div class="header-band">
+    <span class="tag">🚀 Adrogué IA</span>
+    <span class="tag-right">5 Módulos · 7 Actividades · 1 Proyecto Final</span>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="eyebrow">El Poder de la</div>
+    <h1 class="hero-title">Inteligencia<br><span>Artificial</span></h1>
+    <p class="hero-sub">De la Imaginación a la Productividad — Resultados tangibles desde el primer día</p>
+    <div class="divider"></div>
+  </div>
+
+  <!-- Event Info Bar -->
+  <div class="event-bar">
+    <div class="event-item">
+      <span class="ev-icon">📅</span>
+      <div>
+        <div class="ev-label">Fecha</div>
+        <div class="ev-value">Viernes 20 de Marzo</div>
+      </div>
+    </div>
+    <div class="ev-sep"></div>
+    <div class="event-item">
+      <span class="ev-icon">🕙</span>
+      <div>
+        <div class="ev-label">Horario</div>
+        <div class="ev-value">18:00 a 20:00 hs</div>
+      </div>
+    </div>
+    <div class="ev-sep"></div>
+    <div class="event-item">
+      <span class="ev-icon">📍</span>
+      <div>
+        <div class="ev-label">Lugar</div>
+        <div class="ev-value">CoWork Adrogué · Roca 556</div>
+        <div class="ev-sub">Frente a la Estación</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section Label -->
+  <div class="section-label">Contenidos del Taller</div>
+
+  <!-- Modules Grid -->
+  <div class="modules">
+
+    <div class="mod-card c1">
+      <div class="mod-icon">🎨</div>
+      <div class="mod-content">
+        <div class="mod-num">Módulo 1</div>
+        <div class="mod-title">Creatividad Visual<br>y Movimiento</div>
+        <div class="mod-topics">Generación · Edición · Video IA</div>
+      </div>
+    </div>
+
+    <div class="mod-card c2">
+      <div class="mod-icon">🎵</div>
+      <div class="mod-content">
+        <div class="mod-num">Módulo 2</div>
+        <div class="mod-title">Composición Musical<br>y Literaria</div>
+        <div class="mod-topics">Lírica · Rimas · Canciones IA</div>
+      </div>
+    </div>
+
+    <div class="mod-card c3">
+      <div class="mod-icon">📚</div>
+      <div class="mod-content">
+        <div class="mod-num">Módulo 3</div>
+        <div class="mod-title">Publicación y<br>Documentación</div>
+        <div class="mod-topics">Storybooks · E-books · Word</div>
+      </div>
+    </div>
+
+    <div class="mod-card c4">
+      <div class="mod-icon">📊</div>
+      <div class="mod-content">
+        <div class="mod-num">Módulo 4</div>
+        <div class="mod-title">Análisis de Datos<br>y Office</div>
+        <div class="mod-topics">Excel Inteligente · PowerPoint IA</div>
+      </div>
+    </div>
+
+    <div class="mod-card c5 full">
+      <div class="mod-icon">🧠</div>
+      <div class="mod-content">
+        <div class="mod-num">Módulo 5</div>
+        <div class="mod-title">Gestión de Fuentes y Multimedia Completa</div>
+        <div class="mod-topics">Análisis Multimodal · Cuestionarios · Guiones · Infografías · Videos Informativos</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Ciclo Steps -->
+  <div class="steps-section">
+    <div class="section-label" style="padding:0; margin-bottom:12px;">Ciclo de Creación — 7 Pasos</div>
+    <div class="steps-row">
+      <div class="step-pill"><span class="step-num" style="background:rgba(0,212,255,0.2);color:var(--cyan)">1</span>Crear/Editar Imágenes</div>
+      <div class="step-pill"><span class="step-num" style="background:rgba(67,217,173,0.2);color:var(--green)">2</span>Dar Vida a Imágenes</div>
+      <div class="step-pill"><span class="step-num" style="background:rgba(107,203,119,0.2);color:#6bcb77">3</span>Componer Canciones</div>
+      <div class="step-pill"><span class="step-num" style="background:rgba(249,199,79,0.2);color:var(--yellow)">4</span>Escribir Libros</div>
+      <div class="step-pill"><span class="step-num" style="background:rgba(244,132,95,0.2);color:var(--orange)">5</span>Tablas Dinámicas</div>
+      <div class="step-pill"><span class="step-num" style="background:rgba(233,69,96,0.2);color:var(--red)">6</span>Diseñar Presentaciones</div>
+      <div class="step-pill"><span class="step-num" style="background:rgba(199,125,255,0.2);color:var(--purple)">7</span>Generar Contenido</div>
+    </div>
+  </div>
+
+  <!-- Proyecto Integrador -->
+  <div class="proyecto">
+    <div class="proyecto-icon">💡</div>
+    <div class="proyecto-text">
+      <div class="proyecto-label">Proyecto Integrador — Desafío Final</div>
+      <div class="proyecto-title">Elige un tema. Crea todo con IA.</div>
+      <div class="proyecto-desc">Los participantes producen 4 entregables reales combinando todos los módulos aprendidos.</div>
+      <div class="proyecto-pills">
+        <span class="deliverable d1">📖 E-Book</span>
+        <span class="deliverable d2">📊 Presentación PPT</span>
+        <span class="deliverable d3">🎬 Video Promocional</span>
+        <span class="deliverable d4">🎵 Canción Temática</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Price Banner -->
+  <div class="price-banner">
+    <div class="price-block">
+      <div class="price-label">💰 Inversión</div>
+      <div class="price-value">$40.000</div>
+    </div>
+    <div class="ev-sep"></div>
+    <div class="price-block">
+      <div class="price-label">✅ Al inscribirse</div>
+      <div class="price-value">$20.000</div>
+    </div>
+    <div class="ev-sep"></div>
+    <div class="price-block">
+      <div class="price-label">📆 Resto antes del curso</div>
+      <div class="price-value">$20.000</div>
+    </div>
+    <div class="ev-sep"></div>
+    <div class="price-block price-link">
+      <div class="price-label">🔗 Inscripción online</div>
+      <a href="https://forms.gle/4zcxFfHcqPGtPFBSA" target="_blank" class="link-url">forms.gle/4zcxFfHcqPGtPFBSA</a>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="footer-left">
+      <div class="footer-tagline">Adrogué IA</div>
+      <div class="footer-sub">CoWork Adrogué · Roca 556, frente a la Estación · Adrogué, Bs. As.</div>
+    </div>
+    <a href="https://forms.gle/4zcxFfHcqPGtPFBSA" target="_blank" class="cta-btn">¡Inscribirme Ahora!</a>
+  </div>
+
+</div>
+
+</body>
+</html>
